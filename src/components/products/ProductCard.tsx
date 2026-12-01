@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import type { Product } from "@/types/catalog";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import ProductCustomizer from "./ProductCustomizer";
 import { Badge } from "@/components/ui/badge";
 import ProductImagePlaceholder from "./ProductImagePlaceholder";
@@ -17,16 +17,8 @@ interface ProductCardProps {
 
 export default function ProductCard({ product, layout = "grid" }: ProductCardProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [formattedPrice, setFormattedPrice] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Formatear el precio solo en el cliente para evitar errores de hidratación
-    setFormattedPrice(product.price.toLocaleString());
-  }, [product.price]);
-
-  const priceLabel = formattedPrice
-    ? `$${formattedPrice} COP`
-    : `$${product.price.toLocaleString()} COP`;
+  const priceLabel = `$${product.price.toLocaleString("es-CO")} COP`;
   const sizePrefix =
     product.availableSizes && product.availableSizes.length > 1 ? "Desde " : "";
 

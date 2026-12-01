@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { requirePermission } from "@/lib/auth/permissions";
+import { isGlobalAdmin, requirePermission } from "@/lib/auth/permissions";
 import { AuthorizationError, toAuthorizationResponse } from "@/lib/auth/verify-request";
 import {
   emergencyPausePatchSchema,
@@ -10,6 +10,20 @@ import {
   updateStoreConfiguration,
 } from "@/lib/firestore/configuration";
 import type { VerifiedUser } from "@/types/auth";
+import { DEFAULT_TENANT_ID } from "@/types/tenant";
+
+function assertPrimaryTenantConfigAccess(actor: VerifiedUser): void {
+  if (actor.profile && actor.token && typeof isGlobalAdmin === "function" && isGlobalAdmin(actor)) {
+    return;
+  }
+  const actorNegocioId = actor.profile?.negocioId?.trim();
+  if (actorNegocioId && actorNegocioId !== DEFAULT_TENANT_ID) {
+    throw new AuthorizationError(
+      403,
+      "No tienes permiso para modificar la configuración del local principal",
+    );
+  }
+}
 
 function errorResponse(error: unknown): Response {
   if (error instanceof SyntaxError) {
@@ -44,6 +58,7 @@ export async function GET(request: Request): Promise<Response> {
 export async function PUT(request: Request): Promise<Response> {
   try {
     const actor = await requirePermission(request as never, "configuracion.write");
+    assertPrimaryTenantConfigAccess(actor);
     const configuration = await updateStoreConfiguration(
       storeConfigurationSchema.parse(await request.json()),
       actor.uid,
@@ -57,6 +72,7 @@ export async function PUT(request: Request): Promise<Response> {
 export async function PATCH(request: Request): Promise<Response> {
   try {
     const actor = await requirePauseControlActor(request);
+    assertPrimaryTenantConfigAccess(actor);
     const input = emergencyPausePatchSchema.parse(await request.json());
     const configuration = await updateEmergencyPause(input, actor.uid);
     return Response.json({ configuration });

@@ -137,4 +137,29 @@ describe("GET /api/pantalla", () => {
     );
     expect(resId.status).toBe(404);
   });
+
+  it("reporta emergencyPauseActive en false cuando resumeAt ya expiró", async () => {
+    mocks.getStoreConfiguration.mockResolvedValueOnce({
+      whatsappNumber: "573001112233",
+      businessHours: [],
+      deliveryZones: ["Centro"],
+      estimatedDeliveryMinutes: 30,
+      emergencyPause: {
+        active: true,
+        reason: "Pausa expirada",
+        resumeAt: "2020-01-01T00:00:00.000Z",
+      },
+      messages: {
+        orderReceived: "ok",
+        orderStatus: "ok",
+        unavailable: "no",
+      },
+    });
+
+    const response = await GET(new Request("http://localhost:9002/api/pantalla"));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as BarDisplaySnapshot;
+    expect(body.emergencyPauseActive).toBe(false);
+    expect(body.emergencyPauseReason).toBeUndefined();
+  });
 });

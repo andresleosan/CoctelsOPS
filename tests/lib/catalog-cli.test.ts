@@ -10,7 +10,12 @@ const worktree = process.cwd();
 
 function runCli(environment: NodeJS.ProcessEnv): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/import-catalog.ts", "--dry-run"], { cwd: worktree, env: environment });
+    const nodeOptions = [environment.NODE_OPTIONS, "--no-deprecation"].filter(Boolean).join(" ");
+    const child = spawn(
+      process.execPath,
+      ["--no-deprecation", "node_modules/tsx/dist/cli.mjs", "scripts/import-catalog.ts", "--dry-run"],
+      { cwd: worktree, env: { ...environment, NODE_OPTIONS: nodeOptions } },
+    );
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk: Buffer) => { stdout += chunk.toString(); });

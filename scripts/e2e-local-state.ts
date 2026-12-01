@@ -304,6 +304,7 @@ export async function prepareLocalE2EState(): Promise<LocalE2EState> {
         active: true,
         accountType: seed.accountType,
         roleIds: [role],
+        ...(role === "staff" ? { negocioId: "coctels-ops" } : {}),
         permissions: [],
         createdAt: now,
         lastLoginAt: now,
@@ -329,6 +330,7 @@ export async function prepareLocalE2EState(): Promise<LocalE2EState> {
       const { id, ...data } = { ...product, image: getLocalE2EProductImage(product) };
       await db.collection("productos").doc(id).create({
         ...data,
+        negocioId: "coctels-ops",
         [LOCAL_E2E_OWNERSHIP_FIELD]: state.runId,
         e2eManaged: true,
         updatedAt: now,

@@ -173,6 +173,7 @@ El reporte de release con resultados, riesgos y limitaciones está en `docs/supe
 ## Rutas principales
 
 - Tienda: `/menu` y storefront multi-tenant `/m/[slug]`.
+- Pantalla pública de turnos en barra: `/pantalla` (y por sede `/pantalla?slug=<slug>`).
 - Login y registro: `/login`, `/registro`, `/recuperar-acceso`, `/verificar-email`.
 - Cuenta e historial: `/cuenta`, `/cuenta/perfil`, `/cuenta/pedidos`, `/cuenta/pedidos/[id]`.
 - Carrito y checkout autenticado: `/cart`, `/checkout`, `/order-status/[id]`.
@@ -182,8 +183,8 @@ El reporte de release con resultados, riesgos y limitaciones está en `docs/supe
 - Gestión de menú y catálogo: `/admin/productos`, `/admin/productos/nueva`, `/admin/productos/[id]`, `/admin/categorias`.
 - Inventario, compras a proveedores y escandallo: `/admin/inventario`.
 - Crecimiento, CRM, reportes de rentabilidad y cierre de caja: `/admin/promociones`, `/admin/clientes`, `/admin/reportes`.
-- Administración, seguridad y configuración QR: `/admin/usuarios`, `/admin/roles`, `/admin/auditoria`, `/admin/notificaciones`, `/admin/configuracion`.
-- APIs operativas públicas y webhooks: `/api/opsy/chat`, `/api/mesas/[mesaId]`, `/api/webhooks/payments`.
+- Administración, seguridad, locales SaaS y configuración QR: `/admin/negocios`, `/admin/usuarios`, `/admin/roles`, `/admin/auditoria`, `/admin/notificaciones`, `/admin/configuracion`.
+- APIs operativas públicas y webhooks: `/api/opsy/chat`, `/api/pantalla`, `/api/payments/checkout-session`, `/api/mesas/[mesaId]`, `/api/webhooks/payments`.
 
 ---
 
@@ -224,3 +225,18 @@ Consolidación SaaS multi-tenant, autopedido QR sin fricción, verificación de 
    - Auditoría de dependencias (`pnpm audit --prod --audit-level high`) y verificación de parches locales mediante `pnpm run test:security`.
    - Nueva suite E2E `tests/e2e/table-tab-and-payments.spec.ts` cubriendo autopedido QR, transferencias/comprobantes/webhook HMAC, zonas dinámicas + `/repartidor` y aislamiento multi-tenant.
    - Empaquetado Cloudflare Pages/Worker verificado (`pnpm run build:cloudflare`).
+
+## 🚀 Notas de Lanzamiento (v1.8.0)
+
+Conversión online, operación de salón en tiempo real y onboarding SaaS multi-tenant (Fase 12, `TASK-37` a `TASK-42`):
+
+1. **Pago Online Firmado Wompi / Bold (`TASK-37`):** Generación de sesiones firmadas SHA-256 (`COCTELS:<orderId>`) en `/api/payments/checkout-session`, selección de pasarela en `/checkout`, tarjeta de reintento y polling rápido al volver a `/order-status/[id]` con conciliación automática vía `/api/webhooks/payments`.
+2. **Horarios de Operación, Pausa de Emergencia y Pedidos Programados (`TASK-38`):** Control de franjas por sede en `/admin/configuracion`, pausa inmediata *"Barra Saturada"* desde `/admin/pedidos` (`PATCH /api/admin/configuration`), banners reactivos en `/menu` y `/m/[slug]`, y programación de entregas/retiros validada en servidor.
+3. **Pantalla Pública de Turnos (`/pantalla`) y Mapa Visual de Mesas (`TASK-39`):** Tablero TV/tablet sin PII con columnas *"En preparación"* y *"Listo para recoger"*, timbre Web Audio opcional, `Cache-Control: no-store` en `/api/pantalla`, y mapa visual interactivo de salón/barra en `/admin/mesas`.
+4. **Onboarding SaaS de Nuevos Locales (`TASK-40`):** Clonación en 1 clic de carta base oficial o local principal (`/api/admin/negocios/[id]/clone-catalog`), carga segura de logos por tenant a Cloudflare R2 (`/api/admin/negocios/[id]/logo`) y vinculación directa de staff por `negocioId` (`/api/admin/negocios/[id]/staff`).
+5. **Opsy Bot v2 Multi-Tenant (`TASK-41`):** Asistente conectado en vivo al stock del tenant activo, franjas de Happy Hour, chip rápido *"Sin licor"*, perfiles de sabor y armado directo de combos al carrito.
+6. **Suite E2E Fase 12, Auditoría de Seguridad y Release (`TASK-42`):**
+   - Mitigación de dependencia crítica `cross-spawn` (`>=7.1.0`) en `pnpm-workspace.yaml` y verificación continua de límites `zod` / `@opentelemetry/core` mediante `pnpm run test:security`.
+   - Endurecimiento multi-tenant en `/api/admin/configuration` (`assertPrimaryTenantConfigAccess`), expiración automática de pausas temporales (`isEmergencyPauseActive`) en `/api/pantalla`, corrección de hidratación en `BarDisplayBoard` y `ProductCard` (`es-CO`), fix de doble toggle en `ProductCustomizer`, validación no bloqueante en `ProductForm`, sanitización de `undefined` en `supplies.ts`/`products.ts` y locale `es-CO` en `playwright.config.ts`.
+   - Nueva suite E2E `tests/e2e/phase12-release.spec.ts` validando Wompi sandbox + webhook HMAC, pausa de barra + pedido programado, `/pantalla` + mapa de mesas y onboarding SaaS + Opsy Bot v2.
+   - Paridad de empaquetado Cloudflare Pages/Worker verificada (`pnpm run build:cloudflare`).

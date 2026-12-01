@@ -197,6 +197,7 @@ export default function ProductCustomizer({ product, open, onOpenChange }: Produ
                       />
                       <Label
                         htmlFor={`flavor-${flavor}`}
+                        onClick={(e) => e.stopPropagation()}
                         className="text-xs sm:text-sm font-medium cursor-pointer flex-grow select-none"
                       >
                         {flavor}
@@ -236,6 +237,7 @@ export default function ProductCustomizer({ product, open, onOpenChange }: Produ
                         />
                         <Label
                           htmlFor={`addon-${addon.name}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="text-xs sm:text-sm font-medium cursor-pointer select-none"
                         >
                           {addon.name}

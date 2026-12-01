@@ -119,20 +119,24 @@ test.describe("auth, checkout y operaciones administrativas", () => {
   async function createOrder(page: Page, email: string, password: string): Promise<string> {
     await login(page, email, password, "/cuenta");
     await page.evaluate(() => {
-      localStorage.setItem("granizado_go_cart", JSON.stringify([{
+      localStorage.setItem("coctels_ops_cart", JSON.stringify([{
         id: "e2e-item",
         productId: "1",
         name: "Fresa Salvaje",
-        price: 8500,
+        price: 15000,
         quantity: 1,
         image: "",
-        customization: { size: "Medium", flavors: ["Fresa"], addOns: [] },
+        customization: { size: "16 oz", flavors: ["Fresa"], addOns: [] },
       }]));
     });
     await page.goto("/checkout");
     await expect(page.getByRole("heading", { name: "Finalizar Pedido" })).toBeVisible({ timeout: localNavigationTimeout });
     await page.getByLabel("Nombre Completo").fill("Cliente E2E");
     await page.getByLabel("Teléfono de Contacto").fill("300 000 0000");
+    const laurelesZone = page.getByTestId("checkout-zone-laureles");
+    if ((await laurelesZone.count()) > 0) {
+      await laurelesZone.click();
+    }
     await page.getByLabel("Dirección Exacta").fill("Carrera 1 # 2-3");
     await page.getByRole("button", { name: "CONFIRMAR PEDIDO" }).click();
     await expect(page).toHaveURL(/\/order-status\/([^/?#]+)/, { timeout: 30_000 });

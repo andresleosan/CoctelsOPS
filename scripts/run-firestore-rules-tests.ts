@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:net";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { selectLocalEmulatorProcessEnvironment } from "./local-emulator-env";
 
@@ -117,7 +116,9 @@ async function runAgainstExistingEmulator(): Promise<number> {
 
 async function runWithTemporaryEmulator(): Promise<number> {
   const port = await findFreeLoopbackPort();
-  const temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), "coctels-firestore-rules-"));
+  const temporaryRoot = path.resolve(process.cwd(), ".tmp/firestore-rules");
+  mkdirSync(temporaryRoot, { recursive: true });
+  const temporaryDirectory = mkdtempSync(path.join(temporaryRoot, "run-"));
   const configPath = path.join(temporaryDirectory, "firebase.json");
   const scriptPath = path.join(temporaryDirectory, "run-rules.cmd");
   writeFileSync(configPath, `${JSON.stringify(createEmulatorConfig(port), null, 2)}\n`, {
@@ -137,14 +138,16 @@ async function runWithTemporaryEmulator(): Promise<number> {
       [
         "emulators:exec",
         "--config",
-        configPath,
+        path.relative(process.cwd(), configPath),
         "--project",
         projectId,
         "--log-verbosity",
         "QUIET",
         "--only",
         "firestore",
-        process.platform === "win32" ? scriptPath : `pnpm exec vitest run ${testFiles.join(" ")}`,
+        process.platform === "win32"
+          ? path.relative(process.cwd(), scriptPath)
+          : `pnpm exec vitest run ${testFiles.join(" ")}`,
       ],
       testEnvironment(`127.0.0.1:${port}`),
     );

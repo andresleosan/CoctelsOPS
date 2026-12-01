@@ -164,6 +164,8 @@ export async function createSupply(
     : normalizeTenantId(input.negocioId);
   const currentStock = Number(input.currentStock || 0);
   const minStock = Number(input.minStock || 0);
+  const cleanSupplier = input.supplier?.trim();
+  const cleanNotes = input.notes?.trim();
 
   const supply: SupplyItem = {
     id: ref.id,
@@ -174,8 +176,8 @@ export async function createSupply(
     currentStock,
     minStock,
     costPerUnit: Number(input.costPerUnit || 0),
-    supplier: input.supplier?.trim() || undefined,
-    notes: input.notes?.trim() || undefined,
+    ...(cleanSupplier ? { supplier: cleanSupplier } : {}),
+    ...(cleanNotes ? { notes: cleanNotes } : {}),
     status: calculateSupplyStatus(currentStock, minStock),
     createdAt: now,
     updatedAt: now,

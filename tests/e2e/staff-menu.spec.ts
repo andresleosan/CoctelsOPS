@@ -77,13 +77,13 @@ test.describe("panel staff y gestión del menú en tiempo real", () => {
       await loginAdmin(page, adminEmail!, adminPassword!);
       await page.goto("/admin/productos/nueva");
 
-      await expect(page.getByRole("heading", { name: "Nuevo Producto" })).toBeVisible({
+      await expect(page.getByText("Crear Nuevo Producto")).toBeVisible({
         timeout: localNavigationTimeout,
       });
 
       // Llenar datos requeridos
       const productName = `Granizado Silvestre E2E ${Date.now()}`;
-      await page.getByLabel("Nombre del Producto").fill(productName);
+      await page.getByLabel("Nombre", { exact: true }).fill(productName);
       await page.getByLabel("Precio Base (COP)").fill("14000");
       await page.getByLabel("Descripción").fill("Granizado artesanal de prueba automatizada Playwright");
       await page.getByLabel("Stock Inicial").fill("30");
@@ -110,7 +110,7 @@ test.describe("panel staff y gestión del menú en tiempo real", () => {
       // Verificar que el nuevo producto aparece en el menú público
       await page.goto("/menu");
       await expect(page.getByText(productName)).toBeVisible({ timeout: localNavigationTimeout });
-      await expect(page.getByText("$14.000 COP")).toBeVisible();
+      await expect(page.getByText(/\$14\.000/).first()).toBeVisible();
     } finally {
       await cleanupE2EArtifacts(cleanup);
     }

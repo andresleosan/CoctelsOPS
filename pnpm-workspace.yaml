@@ -36,6 +36,7 @@ overrides:
   'js-yaml@>=4 <5': 4.3.2
   'undici@>=8 <9': 8.12.2
   'vitest@>=4 <5': 4.1.12
+  'cross-spawn@>=7 <7.1.0': 7.1.0
 patchedDependencies:
   '@opentelemetry/core@1.25.1': patches/@opentelemetry__core@1.25.1.patch
   '@opentelemetry/core@1.30.1': patches/@opentelemetry__core@1.30.1.patch

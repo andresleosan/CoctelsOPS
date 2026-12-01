@@ -115,13 +115,19 @@ export function BarDisplayBoard({
   const [serviceFilter, setServiceFilter] = useState<BarDisplayServiceFilter>("all");
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [clockLabel, setClockLabel] = useState(() => formatClockTime(new Date()));
+  const [clockLabel, setClockLabel] = useState("--:--:--");
   const [justReadyIds, setJustReadyIds] = useState<string[]>([]);
 
+  const hasSnapshotRef = useRef(Boolean(initialSnapshot));
+  const soundEnabledRef = useRef(soundEnabled);
   const seenReadyIdsRef = useRef<Set<string> | null>(
     initialSnapshot ? new Set(initialSnapshot.ready.map((t) => t.orderId)) : null,
   );
   const highlightTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
@@ -155,7 +161,7 @@ export function BarDisplayBoard({
       if (silent) {
         setRefreshing(true);
       } else {
-        setLoading((prev) => (snapshot ? prev : true));
+        setLoading((prev) => (hasSnapshotRef.current ? prev : true));
         setRefreshing(true);
       }
 
@@ -174,13 +180,14 @@ export function BarDisplayBoard({
           const addedReady = detectNewlyReadyOrderIds(seenReadyIdsRef.current, data.ready);
           if (addedReady.length > 0) {
             markNewlyReady(addedReady);
-            if (soundEnabled) {
+            if (soundEnabledRef.current) {
               playReadyChime();
             }
           }
           seenReadyIdsRef.current = new Set(data.ready.map((t) => t.orderId));
         }
 
+        hasSnapshotRef.current = true;
         setSnapshot(data);
         setErrorMessage(null);
       } catch (err) {
@@ -192,7 +199,7 @@ export function BarDisplayBoard({
         setRefreshing(false);
       }
     },
-    [markNewlyReady, queryString, snapshot, soundEnabled],
+    [markNewlyReady, queryString],
   );
 
   useEffect(() => {
@@ -209,6 +216,7 @@ export function BarDisplayBoard({
   }, [fetchSnapshot, pollIntervalMs]);
 
   useEffect(() => {
+    setClockLabel(formatClockTime(new Date()));
     const clockTimer = window.setInterval(() => {
       setClockLabel(formatClockTime(new Date()));
     }, 1_000);

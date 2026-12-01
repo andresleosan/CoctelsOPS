@@ -13,6 +13,8 @@ export type E2ECleanupState = {
   recipeIds: string[];
   tabIds: string[];
   cashShiftIds: string[];
+  negocioIds: string[];
+  roleIds: string[];
   registrationEmails: string[];
 };
 
@@ -24,6 +26,8 @@ export function newE2ECleanupState(): E2ECleanupState {
     recipeIds: [],
     tabIds: [],
     cashShiftIds: [],
+    negocioIds: [],
+    roleIds: [],
     registrationEmails: [],
   };
 }
@@ -139,6 +143,8 @@ export async function cleanupE2EArtifacts(state: E2ECleanupState): Promise<void>
       state.recipeIds.length === 0 &&
       state.tabIds.length === 0 &&
       state.cashShiftIds.length === 0 &&
+      state.negocioIds.length === 0 &&
+      state.roleIds.length === 0 &&
       state.registrationEmails.length === 0)
   ) {
     return;
@@ -232,9 +238,37 @@ export async function cleanupE2EArtifacts(state: E2ECleanupState): Promise<void>
     }
   }
 
+  if (state.negocioIds.length > 0) {
+    await Promise.all(state.negocioIds.map((negocioId) => db.collection("negocios").doc(negocioId).delete()));
+    for (const negocioId of state.negocioIds) {
+      const [productsSnap, membershipsSnap, auditsSnap] = await Promise.all([
+        db.collection("productos").where("negocioId", "==", negocioId).get(),
+        db.collection("usuarios_negocio").where("negocioId", "==", negocioId).get(),
+        db.collection("auditoria").where("module", "==", "negocios").where("entityId", "==", negocioId).get(),
+      ]);
+      const batch = db.batch();
+      productsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+      membershipsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+      auditsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+      if (productsSnap.size > 0 || membershipsSnap.size > 0 || auditsSnap.size > 0) {
+        await batch.commit();
+      }
+    }
+  }
+
+  if (state.roleIds.length > 0) {
+    await Promise.all(state.roleIds.map((roleId) => db.collection("roles").doc(roleId).delete()));
+  }
+
   for (const email of state.registrationEmails) {
     try {
       const user = await auth.getUserByEmail(email);
+      const memberships = await db.collection("usuarios_negocio").where("uid", "==", user.uid).get();
+      if (memberships.size > 0) {
+        const batch = db.batch();
+        memberships.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+      }
       await db.collection("users").doc(user.uid).delete();
       await auth.deleteUser(user.uid);
     } catch (error) {

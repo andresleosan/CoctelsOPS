@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
 import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, rmSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import Module from "node:module";
@@ -226,6 +227,11 @@ async function runInsideEmulators(): Promise<number> {
   const { cleanupLocalE2EState } = await import("./e2e-local-cleanup");
   const { prepareLocalE2EState } = await import("./e2e-local-state");
   const environment = createLocalE2EEnvironment(process.env);
+  if (!environment.WOMPI_PUBLIC_KEY) {
+    environment.WOMPI_PUBLIC_KEY = `pub_test_e2e_${randomBytes(8).toString("hex")}`;
+    environment.WOMPI_INTEGRITY_SECRET = `test_integrity_${randomBytes(16).toString("hex")}`;
+    environment.WOMPI_EVENTS_SECRET = `test_events_${randomBytes(16).toString("hex")}`;
+  }
   const restoreEnvironment = applyEnvironment(environment);
   let exitCode = 1;
 

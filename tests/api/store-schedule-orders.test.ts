@@ -53,7 +53,7 @@ vi.mock("@/lib/auth/permissions", async (importOriginal) => {
   };
 });
 
-import { PATCH as PATCH_ADMIN_CONFIG } from "@/app/api/admin/configuration/route";
+import { PATCH as PATCH_ADMIN_CONFIG, PUT as PUT_ADMIN_CONFIG } from "@/app/api/admin/configuration/route";
 import { AuthorizationError } from "@/lib/auth/verify-request";
 import { createOrder } from "@/lib/firestore/orders";
 import { DEFAULT_STORE_CONFIGURATION } from "@/types/operations";
@@ -231,5 +231,40 @@ describe("Server-side schedule enforcement & emergency pause PATCH API", () => {
       }),
     );
     expect(invalidRes.status).toBe(422);
+  });
+
+  it("bloquea con 403 a operadores de otro tenant en PUT y PATCH /api/admin/configuration", async () => {
+    const otherTenantStaff = {
+      uid: "staff-tenant-2",
+      token: { email: "sede2@coctelsops.com", email_verified: true },
+      profile: {
+        uid: "staff-tenant-2",
+        accountType: "staff",
+        active: true,
+        negocioId: "neg-sede-2",
+      },
+      permissions: ["configuracion.write", "pedidos.update"],
+    };
+
+    requirePermission.mockResolvedValueOnce(otherTenantStaff);
+    const patchRes = await PATCH_ADMIN_CONFIG(
+      new Request("http://localhost/api/admin/configuration", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ active: true }),
+      }),
+    );
+    expect(patchRes.status).toBe(403);
+
+    requirePermission.mockResolvedValueOnce(otherTenantStaff);
+    const putRes = await PUT_ADMIN_CONFIG(
+      new Request("http://localhost/api/admin/configuration", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(DEFAULT_STORE_CONFIGURATION),
+      }),
+    );
+    expect(putRes.status).toBe(403);
+    expect(updateEmergencyPause).not.toHaveBeenCalled();
   });
 });

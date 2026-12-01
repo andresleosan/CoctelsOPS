@@ -306,7 +306,7 @@ Para maximizar la eficiencia de tokens y precisión técnica, cada tarea y cada 
   - **Objetivo:** Conectar `/api/opsy/chat` con promociones activas, stock real del tenant y preferencias de licor/sabor para que Opsy recomiende combos vigentes con botón directo de agregar al carrito.
   - **Archivos:** `src/lib/ai/opsy-guardrails.ts`, `src/app/api/opsy/chat/route.ts`, `src/components/opsy/OpsyChat.tsx`, `tests/lib/opsy-guardrails.test.ts`, `tests/api/opsy-chat.test.ts`, `tests/components/opsy-chat.test.tsx`.
 
-- [ ] **TASK-42: Suite E2E de Fase 12, Auditoría de Seguridad y Release `v1.8.0`**
+- [x] **TASK-42: Suite E2E de Fase 12, Auditoría de Seguridad y Release `v1.8.0`**
   - **Nivel Recomendado:** `3.8 Flash (Medium)`
   - **Objetivo:** Cobertura Playwright para pagos online simulados, horarios/pausa de barra, pantalla de turnos y onboarding SaaS + `pnpm audit --prod` y changelog `v1.8.0`.
-  - **Archivos:** `tests/e2e/`, `README.md`, `package.json`.
+  - **Archivos:** `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `playwright.config.ts`, `src/app/api/admin/configuration/route.ts`, `src/app/api/pantalla/route.ts`, `src/components/orders/BarDisplayBoard.tsx`, `src/components/products/ProductCard.tsx`, `src/components/products/ProductCustomizer.tsx`, `src/components/admin/ProductForm.tsx`, `src/lib/firestore/supplies.ts`, `src/lib/firestore/products.ts`, `scripts/e2e-local-runner.ts`, `scripts/e2e-local-state.ts`, `scripts/run-firestore-rules-tests.ts`, `tests/e2e/`, `tests/api/pantalla.test.ts`, `tests/api/store-schedule-orders.test.ts`, `tests/setup.ts`, `tests/lib/catalog-cli.test.ts`, `README.md`, `package.json`.

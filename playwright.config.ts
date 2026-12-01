@@ -29,6 +29,7 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL,
+    locale: "es-CO",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

@@ -57,9 +57,9 @@ test.describe("experiencia del carrito de compras y personalización", () => {
     await expect(page.getByRole("heading", { name: /Tu Pedido/i })).toBeVisible({ timeout: localNavigationTimeout });
     await expect(page.getByText("Fresa Salvaje")).toBeVisible();
     await expect(page.getByText("16 oz")).toBeVisible();
-    await expect(page.getByText("Fresa")).toBeVisible();
+    await expect(page.getByText("Fresa", { exact: true })).toBeVisible();
     await expect(page.getByText("+ Gomitas")).toBeVisible();
-    await expect(page.getByText("$16.500")).toBeVisible();
+    await expect(page.getByText("$16.500").first()).toBeVisible();
   });
 
   test("acumula inteligentemente ítems idénticos sin duplicar tarjetas", async ({ page }) => {
@@ -109,10 +109,10 @@ test.describe("experiencia del carrito de compras y personalización", () => {
     await expect(productHeaders).toHaveCount(1);
 
     // La cantidad debe ser 2
-    await expect(page.getByText("2", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("2", { exact: true })).toBeVisible();
 
     // El precio total debe ser $33.000 ($16.500 * 2)
-    await expect(page.getByText("$33.000")).toBeVisible();
+    await expect(page.getByText("$33.000").first()).toBeVisible();
   });
 
   test("permite modificar cantidades y eliminar ítems", async ({ page }) => {
@@ -148,13 +148,13 @@ test.describe("experiencia del carrito de compras y personalización", () => {
     await increaseBtn.click();
 
     // Ahora la cantidad es 2 y el botón disminuir se habilita
-    await expect(page.getByText("2", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("2", { exact: true })).toBeVisible();
     await expect(decreaseBtn).not.toBeDisabled();
-    await expect(page.getByText("$30.000")).toBeVisible();
+    await expect(page.getByText("$30.000").first()).toBeVisible();
 
     // Disminuir de nuevo a 1
     await decreaseBtn.click();
-    await expect(page.getByText("1", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main").getByText("1", { exact: true })).toBeVisible();
     await expect(decreaseBtn).toBeDisabled();
 
     // Eliminar el ítem con el botón de basura
@@ -190,14 +190,14 @@ test.describe("experiencia del carrito de compras y personalización", () => {
 
     await page.goto("/cart");
     await expect(page.getByText("Mango Biche Special")).toBeVisible({ timeout: localNavigationTimeout });
-    await expect(page.getByText("$20.000")).toBeVisible();
+    await expect(page.getByText("$20.000").first()).toBeVisible();
 
     // Recargar página
     await page.reload();
 
     // Comprobar que sigue presente tras reload
     await expect(page.getByText("Mango Biche Special")).toBeVisible({ timeout: localNavigationTimeout });
-    await expect(page.getByText("$20.000")).toBeVisible();
+    await expect(page.getByText("$20.000").first()).toBeVisible();
 
     const storedCart = await page.evaluate((key) => localStorage.getItem(key), CART_STORAGE_KEY);
     expect(storedCart).toContain("Mango Biche Special");

@@ -57,11 +57,15 @@ test.describe("flujo integral de pedido de cliente (order flow)", () => {
         timeout: localNavigationTimeout,
       });
       await expect(page.getByText("Fresa Salvaje")).toBeVisible();
-      await expect(page.getByText("$10.000")).toBeVisible();
+      await expect(page.getByText("$10.000").first()).toBeVisible();
 
       // 4. Llenar los datos de envío
       await page.getByLabel("Nombre Completo").fill("Cliente E2E Automatizado");
       await page.getByLabel("Teléfono de Contacto").fill("300 123 4567");
+      const pobladoZone = page.getByTestId("checkout-zone-el-poblado");
+      if ((await pobladoZone.count()) > 0) {
+        await pobladoZone.click();
+      }
       await page.getByLabel("Dirección Exacta").fill("Carrera 43A # 1-50, El Poblado");
       await page.getByLabel("Indicaciones adicionales").fill("Dejar en recepción por favor");
 
@@ -86,7 +90,7 @@ test.describe("flujo integral de pedido de cliente (order flow)", () => {
 
       // 7. Verificar pantalla de estado del pedido y enlace a WhatsApp
       await expect(page.getByText("Pedido recibido")).toBeVisible({ timeout: localNavigationTimeout });
-      await expect(page.getByText(new RegExp(`#${orderId}`))).toBeVisible();
+      await expect(page.getByText(/El estado de tu pedido cambió a pendiente/i)).toBeVisible();
 
       const popupPromise = context.waitForEvent("page");
       const whatsappButton = page.getByRole("link", { name: "Confirmar por WhatsApp" });

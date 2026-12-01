@@ -86,7 +86,7 @@ test.describe("Fase 11: Autopedido QR en mesa, comprobantes, zonas de entrega y 
       await expect(sendRoundCta).toBeVisible({ timeout: localNavigationTimeout });
       await sendRoundCta.click();
 
-      const tabSheet = page.getByRole("dialog", { name: "Cuenta en vivo de Mesa 7" });
+      const tabSheet = page.getByRole("dialog", { name: /Mesa 7/i });
       await expect(tabSheet).toBeVisible();
 
       await tabSheet.locator("#live-tab-customer-name").fill("Mesa E2E QR");
@@ -115,7 +115,7 @@ test.describe("Fase 11: Autopedido QR en mesa, comprobantes, zonas de entrega y 
       expect(addRoundBody.round?.roundNumber).toBe(1);
       expect(addRoundBody.tab?.total).toBe(16500);
 
-      await expect(tabSheet.getByText("Ronda #1")).toBeVisible();
+      await expect(tabSheet.getByText("Ronda #1", { exact: true })).toBeVisible();
       await expect(tabSheet.getByText("Recibida")).toBeVisible();
       await expect(tabSheet.getByText("$16.500").first()).toBeVisible();
 

@@ -194,14 +194,21 @@ export async function patchProduct(id: string, patch: Partial<ProductInput>, cal
     };
 
     const validated = productInputSchema.parse(merged);
-    const data = { ...validated, updatedAt: new Date().toISOString() };
+    const data = Object.fromEntries(
+      Object.entries({ ...validated, updatedAt: new Date().toISOString() }).filter(
+        ([, value]) => value !== undefined,
+      ),
+    );
+    const cleanChanges = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    );
     transaction.update(reference, data);
     writeAuditInTransaction(transaction, {
       actorUid: caller.uid,
       action: "update",
       module: "productos",
       entityId: id,
-      changes: patch,
+      changes: cleanChanges,
     });
     return { id, ...validated };
   });

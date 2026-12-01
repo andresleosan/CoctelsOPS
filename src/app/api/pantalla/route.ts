@@ -3,6 +3,7 @@ import "server-only";
 import { getStoreConfiguration } from "@/lib/firestore/configuration";
 import { listPublicBarDisplayOrders } from "@/lib/firestore/orders";
 import { getNegocioById, getNegocioBySlug } from "@/lib/firestore/tenant";
+import { isEmergencyPauseActive } from "@/lib/orders/store-schedule";
 import type { BarDisplaySnapshot } from "@/types/display";
 import { DEFAULT_TENANT_ID } from "@/types/tenant";
 
@@ -39,7 +40,7 @@ export async function GET(request: Request): Promise<Response> {
       logoUrl = negocio.branding?.logoUrl?.trim() || undefined;
       primaryColor = negocio.branding?.primaryColor?.trim() || undefined;
       accentColor = negocio.branding?.accentColor?.trim() || undefined;
-      emergencyPauseActive = Boolean(negocio.configuracion?.emergencyPause?.active);
+      emergencyPauseActive = isEmergencyPauseActive(negocio.configuracion?.emergencyPause);
       emergencyPauseReason = negocio.configuracion?.emergencyPause?.reason?.trim() || undefined;
     } else if (cleanNegocioId && cleanNegocioId !== DEFAULT_TENANT_ID) {
       const negocio = await getNegocioById(cleanNegocioId);
@@ -55,11 +56,11 @@ export async function GET(request: Request): Promise<Response> {
       logoUrl = negocio.branding?.logoUrl?.trim() || undefined;
       primaryColor = negocio.branding?.primaryColor?.trim() || undefined;
       accentColor = negocio.branding?.accentColor?.trim() || undefined;
-      emergencyPauseActive = Boolean(negocio.configuracion?.emergencyPause?.active);
+      emergencyPauseActive = isEmergencyPauseActive(negocio.configuracion?.emergencyPause);
       emergencyPauseReason = negocio.configuracion?.emergencyPause?.reason?.trim() || undefined;
     } else {
       const config = await getStoreConfiguration({ allowDefaults: true });
-      emergencyPauseActive = Boolean(config.emergencyPause?.active);
+      emergencyPauseActive = isEmergencyPauseActive(config.emergencyPause);
       emergencyPauseReason = config.emergencyPause?.reason?.trim() || undefined;
     }
 

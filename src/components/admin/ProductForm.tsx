@@ -615,7 +615,7 @@ export function ProductForm({ product }: { product?: Product }) {
                 </Label>
                 <Input
                   id="product-image"
-                  type="url"
+                  type="text"
                   className="bg-white border-slate-300 text-slate-900 text-xs focus:ring-cyan-500"
                   value={form.image}
                   onChange={(event) => {
